@@ -181,6 +181,39 @@ add_filter( 'option_home', 'psychwire_assessment_tunnel_site_url' );
 add_filter( 'option_siteurl', 'psychwire_assessment_tunnel_site_url' );
 
 /**
+ * Use http on localhost when this request arrived over http.
+ *
+ * The stored site address is https, and port 8098 does not speak TLS.
+ * Stylesheets requested at https://localhost:8098 never load.
+ *
+ * @param mixed $url URL or other filtered value.
+ * @return mixed
+ */
+function psychwire_assessment_match_local_http( $url ) {
+	if ( is_ssl() || ! is_string( $url ) || '' !== psychwire_assessment_tunnel_origin() ) {
+		return $url;
+	}
+
+	$host = strtolower( (string) ( $_SERVER['HTTP_HOST'] ?? '' ) );
+
+	if ( ! preg_match( '/^(localhost|127\.0\.0\.1)(:\d+)?$/', $host ) ) {
+		return $url;
+	}
+
+	return str_replace( 'https://' . $host, 'http://' . $host, $url );
+}
+add_filter( 'option_home', 'psychwire_assessment_match_local_http' );
+add_filter( 'option_siteurl', 'psychwire_assessment_match_local_http' );
+add_filter( 'content_url', 'psychwire_assessment_match_local_http' );
+add_filter( 'plugins_url', 'psychwire_assessment_match_local_http' );
+add_filter( 'theme_root_uri', 'psychwire_assessment_match_local_http' );
+add_filter( 'stylesheet_directory_uri', 'psychwire_assessment_match_local_http' );
+add_filter( 'template_directory_uri', 'psychwire_assessment_match_local_http' );
+add_filter( 'style_loader_src', 'psychwire_assessment_match_local_http' );
+add_filter( 'script_loader_src', 'psychwire_assessment_match_local_http' );
+add_filter( 'wp_get_attachment_url', 'psychwire_assessment_match_local_http' );
+
+/**
  * Replace a localhost address with the tunnel address.
  *
  * @param mixed $url URL or other filtered value.
@@ -216,11 +249,15 @@ add_filter( 'wp_get_attachment_url', 'psychwire_assessment_rewrite_tunnel_url' )
  */
 function psychwire_assessment_tunnel_upload_dir( array $uploads ): array {
 	if ( isset( $uploads['baseurl'] ) ) {
-		$uploads['baseurl'] = psychwire_assessment_rewrite_tunnel_url( $uploads['baseurl'] );
+		$uploads['baseurl'] = psychwire_assessment_match_local_http(
+			psychwire_assessment_rewrite_tunnel_url( $uploads['baseurl'] )
+		);
 	}
 
 	if ( isset( $uploads['url'] ) ) {
-		$uploads['url'] = psychwire_assessment_rewrite_tunnel_url( $uploads['url'] );
+		$uploads['url'] = psychwire_assessment_match_local_http(
+			psychwire_assessment_rewrite_tunnel_url( $uploads['url'] )
+		);
 	}
 
 	return $uploads;
