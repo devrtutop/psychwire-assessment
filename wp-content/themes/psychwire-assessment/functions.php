@@ -2,76 +2,31 @@
 /**
  * Psychwire Assessment theme.
  *
- * This file only loads include files. No functions are defined here.
+ * Block templates and template parts live in their own folders.
+ * This file loads theme support and the small set of PHP the Site Editor
+ * cannot express: the skip link, security headers, font preload, and structured data.
  *
  * @package Psychwire_Assessment
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$includes = array(
-	'inc/class-block-registry.php',
-	'inc/content.php',
-	'inc/markup.php',
-	'inc/frontend.php',
-	'inc/performance.php',
-	'inc/assets.php',
-	'inc/blocks.php',
-	'inc/seo.php',
-);
-
-foreach ( $includes as $file ) {
-	$filepath = get_template_directory() . '/' . $file;
-
-	if ( file_exists( $filepath ) ) {
-		require_once $filepath;
-	}
-}
-
-if ( ! isset( $content_width ) ) {
-	$content_width = 1280;
-}
+require get_template_directory() . '/inc/seo.php';
 
 /**
- * Basic theme supports, menus, and the block editor.
+ * Theme supports used by the Site Editor and the front end.
  */
 function psychwire_assessment_setup(): void {
-	load_theme_textdomain( 'psychwire-assessment', get_template_directory() . '/languages' );
-
-	add_theme_support( 'automatic-feed-links' );
 	add_theme_support( 'title-tag' );
-	add_theme_support( 'post-thumbnails' );
-	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'wp-block-styles' );
-	add_theme_support( 'align-wide' );
 	add_theme_support( 'editor-styles' );
-	add_theme_support( 'customize-selective-refresh-widgets' );
-	add_editor_style(
-		array(
-			'assets/css/normalize.css',
-			'assets/css/root.css',
-			'assets/css/header.css',
-			'assets/css/footer.css',
-			'assets/css/general/intro.css',
-			'assets/css/general/courses.css',
-			'assets/css/general/contact.css',
-		)
-	);
-
 	add_theme_support(
 		'html5',
 		array(
-			'search-form',
-			'comment-form',
-			'comment-list',
-			'gallery',
-			'caption',
 			'style',
 			'script',
-			'navigation-widgets',
 		)
 	);
-
 	add_theme_support(
 		'custom-logo',
 		array(
@@ -81,55 +36,89 @@ function psychwire_assessment_setup(): void {
 			'flex-width'  => true,
 		)
 	);
-
-	register_nav_menus(
+	add_editor_style(
 		array(
-			'primary' => __( 'Primary', 'psychwire-assessment' ),
-			'footer'  => __( 'Footer', 'psychwire-assessment' ),
+			'assets/css/normalize.css',
+			'assets/css/root.css',
+			'assets/css/header.css',
+			'assets/css/footer.css',
+			'assets/css/intro.css',
+			'assets/css/courses.css',
+			'assets/css/contact.css',
 		)
 	);
 }
 add_action( 'after_setup_theme', 'psychwire_assessment_setup' );
 
 /**
- * Style the Contact item when a Primary menu is assigned.
- *
- * @param array<string, string> $atts  Link attributes.
- * @param WP_Post               $item  Menu item.
- * @param stdClass              $args  Menu arguments.
- * @return array<string, string>
+ * Load the theme stylesheets. Block themes do not enqueue style.css on their own.
  */
-function psychwire_assessment_nav_link_attributes( array $atts, $item, $args ): array {
-	if ( ! isset( $args->theme_location ) || 'primary' !== $args->theme_location ) {
-		return $atts;
+function psychwire_assessment_enqueue_styles(): void {
+	$base    = get_template_directory_uri() . '/assets/css/';
+	$version = wp_get_theme()->get( 'Version' );
+	$files   = array(
+		'psychwire-assessment-normalize' => array( 'normalize.css', array() ),
+		'psychwire-assessment-root'      => array( 'root.css', array( 'psychwire-assessment-normalize' ) ),
+		'psychwire-assessment-header'    => array( 'header.css', array( 'psychwire-assessment-root' ) ),
+		'psychwire-assessment-footer'    => array( 'footer.css', array( 'psychwire-assessment-root' ) ),
+		'psychwire-assessment-intro'     => array( 'intro.css', array( 'psychwire-assessment-root' ) ),
+		'psychwire-assessment-courses'   => array( 'courses.css', array( 'psychwire-assessment-root' ) ),
+		'psychwire-assessment-contact'   => array( 'contact.css', array( 'psychwire-assessment-root' ) ),
+	);
+
+	foreach ( $files as $handle => $file ) {
+		wp_enqueue_style( $handle, $base . $file[0], $file[1], $version );
 	}
-
-	$url   = isset( $item->url ) ? (string) $item->url : '';
-	$title = isset( $item->title ) ? strtolower( wp_strip_all_tags( (string) $item->title ) ) : '';
-
-	if ( str_contains( $url, '#contact' ) || 'contact' === $title ) {
-		$atts['class'] = trim( ( $atts['class'] ?? '' ) . ' button button--light' );
-	}
-
-	return $atts;
 }
-add_filter( 'nav_menu_link_attributes', 'psychwire_assessment_nav_link_attributes', 10, 3 );
+add_action( 'wp_enqueue_scripts', 'psychwire_assessment_enqueue_styles' );
 
 /**
- * Courses and Contact links used until a Primary menu is assigned.
+ * The header template already prints a skip link. Core adds a second one with JavaScript.
  */
-function psychwire_assessment_primary_fallback(): void {
-	?>
-	<ul>
-		<li>
-			<a href="#courses"><?php esc_html_e( 'Courses', 'psychwire-assessment' ); ?></a>
-		</li>
-		<li>
-			<a class="button button--light" href="#contact">
-				<?php esc_html_e( 'Contact', 'psychwire-assessment' ); ?>
-				<?php echo psychwire_assessment_icon_arrow(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</a>
-		</li>
-	</ul>
-	<?php
+function psychwire_assessment_remove_scripted_skip_link(): void {
+	remove_action( 'wp_footer', 'the_block_template_skip_link' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_block_template_skip_link' );
 }
+add_action( 'wp_enqueue_scripts', 'psychwire_assessment_remove_scripted_skip_link', 1 );
+
+/**
+ * WordPress emoji detection is unused on this page.
+ */
+function psychwire_assessment_disable_emoji(): void {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+	add_filter( 'emoji_svg_url', '__return_false' );
+}
+add_action( 'init', 'psychwire_assessment_disable_emoji' );
+
+/**
+ * Preload the two font files theme.json registers.
+ */
+function psychwire_assessment_preload_fonts(): void {
+	foreach ( array( 'inter-latin-400.woff2', 'inter-latin-500.woff2' ) as $file ) {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( get_theme_file_uri( 'assets/fonts/' . $file ) )
+		);
+	}
+}
+add_action( 'wp_head', 'psychwire_assessment_preload_fonts', 2 );
+
+/**
+ * Response headers for every front-end view.
+ */
+function psychwire_assessment_security_headers(): void {
+	if ( headers_sent() || is_admin() ) {
+		return;
+	}
+
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'Permissions-Policy: geolocation=(), microphone=(), camera=()' );
+}
+add_action( 'send_headers', 'psychwire_assessment_security_headers' );

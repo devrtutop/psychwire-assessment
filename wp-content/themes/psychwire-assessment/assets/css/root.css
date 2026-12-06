@@ -30,6 +30,14 @@ body {
 	margin-block-start: 0;
 }
 
+header.wp-block-template-part,
+footer.wp-block-template-part,
+.site-main,
+.wp-block-post-content {
+	margin: 0;
+	padding: 0;
+}
+
 .intro__inner,
 .courses__inner,
 .contact__inner,
@@ -83,24 +91,14 @@ a:focus-visible {
 	outline-offset: 3px;
 }
 
-.site-main:focus,
-.site-header__bar:focus {
-	outline: none;
-}
-
-.icon {
-	display: block;
-	flex: 0 0 auto;
-}
-
-.button,
+.wp-block-button__link,
 .back-to-top {
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1;
 }
 
-.button {
+.wp-block-button__link {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -113,14 +111,13 @@ a:focus-visible {
 	text-decoration: none;
 }
 
-.button--light {
-	min-width: 200px;
-	background: var(--color-white);
-	color: var(--color-navy);
-}
-
-.button--compact {
-	min-width: 240px;
+.wp-block-button__link::after {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-top: 1.5px solid currentColor;
+	border-right: 1.5px solid currentColor;
+	transform: rotate(45deg);
 }
 
 @media (max-width: 640px) {
@@ -133,13 +130,7 @@ a:focus-visible {
 		padding-inline: var(--space);
 	}
 
-	.button--light {
-		min-width: 0;
-		min-height: 44px;
-		padding-inline: 16px;
-	}
-
-	.button {
+	.wp-block-button__link {
 		min-height: 44px;
 	}
 }

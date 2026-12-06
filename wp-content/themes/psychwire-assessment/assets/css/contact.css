@@ -39,6 +39,16 @@
 	text-decoration: none;
 }
 
+.contact__email a::after {
+	content: "";
+	flex: 0 0 auto;
+	width: 12px;
+	height: 12px;
+	border-top: 1.5px solid currentColor;
+	border-right: 1.5px solid currentColor;
+	transform: rotate(45deg);
+}
+
 @media (max-width: 900px) {
 	.contact__inner {
 		grid-template-columns: minmax(0, 1fr);

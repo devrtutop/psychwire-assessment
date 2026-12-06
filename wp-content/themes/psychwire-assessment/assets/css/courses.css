@@ -45,19 +45,32 @@
 }
 
 .course-card__link {
+	margin-top: auto;
+	padding-top: var(--space);
+	border-top: 1px solid var(--color-line);
+}
+
+.course-card__link a {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space);
-	margin-top: auto;
-	padding-top: var(--space);
-	border-top: 1px solid var(--color-line);
 	color: var(--color-link);
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1.5;
 	text-decoration: underline;
 	text-underline-offset: 3px;
+}
+
+.course-card__link a::after {
+	content: "";
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	border-top: 1.5px solid currentColor;
+	border-right: 1.5px solid currentColor;
+	transform: rotate(45deg);
 }
 
 .courses__more {
@@ -81,12 +94,14 @@
 		min-height: 0;
 	}
 
-	.course-card__link,
-	.courses__more .button {
+	.course-card__link a,
+	.courses__more .wp-block-button,
+	.courses__more .wp-block-button__link {
 		min-height: 44px;
 	}
 
-	.courses__more .button {
+	.courses__more .wp-block-button,
+	.courses__more .wp-block-button__link {
 		width: 100%;
 	}
 }
