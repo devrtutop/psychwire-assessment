@@ -1,0 +1,18 @@
+{
+	"name": "psychwire/assessment-theme",
+	"description": "Custom block theme for Dr Alex Rivera's one-page site.",
+	"type": "wordpress-theme",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.0"
+	},
+	"autoload": {
+		"psr-4": {
+			"Psychwire\\Assessment\\": "src/"
+		}
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true
+	}
+}
